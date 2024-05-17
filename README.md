@@ -5,9 +5,9 @@ As an employee working for Robovision, you will be working on the forefront of t
 This assignment was designed to test if you have the technical skills to become a Robovioneer. Will you pick up the gauntlet and show that you are up for the challenge?
 
 The goal of the assignment is threefold:
-Check your current level of relevant technical skills (if present on your CV)
-Gauge how fast you can adapt to new technologies (if not present on your CV)
-In case some parts of the assignment are missing in your solution, we know on which points we can train you in case you are hired
+* Check your current level of relevant technical skills (if present on your CV)
+* Gauge how fast you can adapt to new technologies (if not present on your CV)
+* In case some parts of the assignment are missing in your solution, we know on which points we can train you in case you are hired
 
 ## Introduction
 ### Timeline
