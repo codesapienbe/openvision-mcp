@@ -9,6 +9,8 @@ The goal of the assignment is threefold:
 * Gauge how fast you can adapt to new technologies (if not present on your CV)
 * In case some parts of the assignment are missing in your solution, we know on which points we can train you in case you are hired
 
+If you have any questions, please contact Wouter Vermeiren (wouter.vermeiren@robovision.ai)
+
 ## Introduction
 ### Timeline
 You have 1 week from receiving this email to submit your entry. We expect your submission to work out of the box. They will be tested via docker.
