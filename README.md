@@ -13,7 +13,7 @@ If you have any questions, please contact Wouter Vermeiren (wouter.vermeiren@rob
 
 ## Introduction
 ### Timeline
-You have 1 week from receiving this email to submit your entry. We expect your submission to work out of the box. They will be tested via docker.
+You have 1 week from receiving this email to submit your entry. We expect your submission to work out of the box. The submission should be testable via `docker`.
 
 ### Mandatory files
 ```README.md```
