@@ -38,5 +38,5 @@ AsyncIO
 ## Assignment
 ```You should assume that this is a feature you are working on that will end up in our product.```
 
-Create an application that simulates an inference server. This application should have an endpoint that accepts images and returns a prediction. It should also have an endpoint that returns some statistics about the prediction requests (like total_count, throughput, …).
+Create an application that runs an inference server. This application should have an endpoint that accepts images and returns a prediction. It should also have an endpoint that returns some statistics about the prediction requests (like total_count, throughput, …).
 The service should be optimised for latency. Multiple requests can happen in parallel.
