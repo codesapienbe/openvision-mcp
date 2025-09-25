@@ -40,6 +40,36 @@ if getattr(settings, "rate_limit_per_minute", 0) > 0:
         RateLimitMiddleware, calls_per_minute=settings.rate_limit_per_minute
     )
 
+# Integrate Prometheus instrumentation (optional) - must be done before startup
+try:
+    from prometheus_client import Gauge, Histogram
+    from prometheus_fastapi_instrumentator import Instrumentator
+
+    instrumentator = Instrumentator()
+    # register default instrumentation
+    instrumentator.instrument(app)
+    instrumentator.expose(app)
+    app.state.instrumentator = instrumentator
+    # create custom metrics: inference histogram and batch queue gauge
+    try:
+        inference_hist = Histogram(
+            "robovision_inference_seconds",
+            "Per-sample inference time seconds",
+            ["model"],
+        )
+        batch_queue_gauge = Gauge(
+            "robovision_batch_queue_length", "Batch queue length", ["model"]
+        )
+        app.state.instrumentator_metrics = {
+            "inference_histogram": inference_hist,
+            "batch_queue_gauge": batch_queue_gauge,
+        }
+    except Exception:
+        app.state.instrumentator_metrics = None
+except Exception:
+    # will log this during startup when logger is available
+    app.state.prometheus_failed = True
+
 
 @app.on_event("startup")
 async def on_startup() -> None:
@@ -47,38 +77,14 @@ async def on_startup() -> None:
     app.state.logger = get_logger("robovision.app")
     app.state.logger.info("application_start", extra={"component": "startup"})
 
+    # Log prometheus setup result
+    if hasattr(app.state, "prometheus_failed"):
+        app.state.logger.exception("prometheus_instrumentation_failed")
+    elif hasattr(app.state, "instrumentator"):
+        app.state.logger.info("prometheus_enabled", extra={"component": "monitoring"})
+
     # initialize config and services (model, image, stats)
     await setup_app(app)
-
-    # Integrate Prometheus instrumentation (optional)
-    try:
-        from prometheus_client import Gauge, Histogram
-        from prometheus_fastapi_instrumentator import Instrumentator
-
-        instrumentator = Instrumentator()
-        # register default instrumentation
-        instrumentator.instrument(app)
-        instrumentator.expose(app)
-        app.state.instrumentator = instrumentator
-        # create custom metrics: inference histogram and batch queue gauge
-        try:
-            inference_hist = Histogram(
-                "robovision_inference_seconds",
-                "Per-sample inference time seconds",
-                ["model"],
-            )
-            batch_queue_gauge = Gauge(
-                "robovision_batch_queue_length", "Batch queue length", ["model"]
-            )
-            app.state.instrumentator_metrics = {
-                "inference_histogram": inference_hist,
-                "batch_queue_gauge": batch_queue_gauge,
-            }
-        except Exception:
-            app.state.instrumentator_metrics = None
-        app.state.logger.info("prometheus_enabled", extra={"component": "monitoring"})
-    except Exception:
-        app.state.logger.exception("prometheus_instrumentation_failed")
 
     # attach metrics to existing batch service (created by setup_app)
     try:

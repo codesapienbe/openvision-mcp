@@ -19,11 +19,11 @@ build:
 
 run:
 	@echo "Starting app service via docker-compose (will start dependencies)..."
-	docker-compose up --build app
+	docker-compose up --build app --detach
 
 stop:
 	@echo "Stopping app service via docker-compose..."
-	docker-compose down app
+	docker-compose down
 
 clean:
 	@echo "Stopping and removing containers, networks, images and volumes for the app service..."
