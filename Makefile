@@ -9,6 +9,9 @@ help:
 	@echo "  lint     - run linters: isort (black profile), black (check), ruff (installing missing packages if needed)"
 	@echo "  test     - run tests"
 	@echo "  clean    - stop containers and remove images/volumes for the app service"
+	@echo "  stop     - stop the app service"
+	@echo "  help     - show this help message"
+
 
 build:
 	@echo "Building Docker image 'robovision-inference' using docker-compose..."
@@ -17,6 +20,10 @@ build:
 run:
 	@echo "Starting app service via docker-compose (will start dependencies)..."
 	docker-compose up --build app
+
+stop:
+	@echo "Stopping app service via docker-compose..."
+	docker-compose down app
 
 clean:
 	@echo "Stopping and removing containers, networks, images and volumes for the app service..."

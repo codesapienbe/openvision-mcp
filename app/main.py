@@ -33,6 +33,13 @@ app.add_middleware(CorrelationIdMiddleware)
 # Security headers
 app.add_middleware(SecurityHeadersMiddleware)
 
+# Register rate limiter middleware if enabled
+settings = get_settings()
+if getattr(settings, "rate_limit_per_minute", 0) > 0:
+    app.add_middleware(
+        RateLimitMiddleware, calls_per_minute=settings.rate_limit_per_minute
+    )
+
 
 @app.on_event("startup")
 async def on_startup() -> None:
@@ -42,13 +49,6 @@ async def on_startup() -> None:
 
     # initialize config and services (model, image, stats)
     await setup_app(app)
-
-    # Register rate limiter after settings are available
-    settings = get_settings()
-    if getattr(settings, "rate_limit_per_minute", 0) > 0:
-        app.add_middleware(
-            RateLimitMiddleware, calls_per_minute=settings.rate_limit_per_minute
-        )
 
     # Integrate Prometheus instrumentation (optional)
     try:
@@ -90,7 +90,6 @@ async def on_startup() -> None:
     except Exception:
         # log but continue starting
         app.state.logger.exception("failed_to_attach_metrics_to_batch")
-    await app.state.batch_service.start()
 
 
 # include routers
