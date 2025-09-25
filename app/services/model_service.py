@@ -142,7 +142,8 @@ class ModelService:
                             },
                         )
 
-                        # Persist TorchScript to disk if a path is configured and not present
+                        # Persist TorchScript to disk if a path is configured
+                        # and not present
                         ts_path = (
                             getattr(self.config, "torchscript_model_path", "") or ""
                         )
@@ -196,11 +197,13 @@ class ModelService:
         """Load ImageNet human-readable class labels.
 
         Priority:
-        1. `self.config.model_path` if it points to a file named `imagenet_classes.txt` or a directory containing it
+        1. `self.config.model_path` if it points to a file named
+           `imagenet_classes.txt` or a directory containing it
         2. Remote URL from PyTorch hub
         """
         try:
-            # Only use config.model_path if provided; do not fall back to repository files
+            # Only use config.model_path if provided; do not fall back to
+            # repository files
             candidates = []
             if self.config.model_path:
                 if os.path.isdir(self.config.model_path):
@@ -264,7 +267,8 @@ class ModelService:
         """
         if not self._has_torch or self.model is None or self.transforms is None:
             raise RuntimeError(
-                "Model not available; ensure torch and torchvision are installed and the model is loaded"
+                "Model not available; ensure torch and torchvision are installed"
+                " and the model is loaded"
             )
         return await asyncio.to_thread(self._predict_sync, input_data, topk)
 

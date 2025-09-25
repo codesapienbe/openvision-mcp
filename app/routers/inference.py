@@ -29,7 +29,10 @@ async def predict(
     stats_service=Depends(get_stats_service),
     cache_service=Depends(get_cache_service),
 ) -> PredictResponse:
-    """Accept an image file, validate, preprocess and run model inference using batching."""
+    """
+    Accept an image file, validate, preprocess and run model inference
+    using batching.
+    """
     start = time.time()
     logger = get_logger("robovision.inference")
     try:

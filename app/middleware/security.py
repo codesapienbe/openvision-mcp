@@ -15,5 +15,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         )
         response.headers.setdefault("X-XSS-Protection", "1; mode=block")
         # HSTS only if secure; leave commented for dev
-        # response.headers.setdefault("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload")
+        # response.headers.setdefault(
+        #     "Strict-Transport-Security",
+        #     "max-age=63072000; includeSubDomains; preload",
+        # )
         return response
