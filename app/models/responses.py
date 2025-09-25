@@ -1,4 +1,5 @@
 """Pydantic response models for the API."""
+
 from __future__ import annotations
 
 from pydantic import BaseModel, Field
@@ -26,4 +27,4 @@ class StatsResponse(BaseModel):
     total_requests: int
     successful_requests: int
     failed_requests: int
-    average_inference_ms: Optional[float] = None 
+    average_inference_ms: Optional[float] = None

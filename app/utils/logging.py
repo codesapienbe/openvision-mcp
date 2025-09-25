@@ -18,7 +18,9 @@ class JSONFormatter(logging.Formatter):
         return json.dumps(payload)
 
 
-def get_logger(name: str = "app", log_file: Optional[str] = "application.log") -> logging.Logger:
+def get_logger(
+    name: str = "app", log_file: Optional[str] = "application.log"
+) -> logging.Logger:
     logger = logging.getLogger(name)
     if logger.handlers:
         return logger
@@ -39,4 +41,4 @@ def get_logger(name: str = "app", log_file: Optional[str] = "application.log") -
 
     # avoid duplicate logs in root logger
     logger.propagate = False
-    return logger 
+    return logger

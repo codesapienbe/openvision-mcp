@@ -17,4 +17,4 @@ async def test_model_service_degraded_raises():
     svc.transforms = None
 
     with pytest.raises(RuntimeError):
-        await svc.predict(b"not-an-image") 
+        await svc.predict(b"not-an-image")

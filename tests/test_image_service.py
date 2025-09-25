@@ -34,4 +34,4 @@ async def test_validate_image_too_large():
     data = buf.getvalue()
 
     with pytest.raises(ValueError):
-        await svc.validate_image_bytes(data) 
+        await svc.validate_image_bytes(data)

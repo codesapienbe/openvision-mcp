@@ -5,6 +5,7 @@ This implementation attempts to load a torchvision EfficientNet-B0 model when
 installed in the environment the service falls back to a stubbed predictor
 that raises until a model is available.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -17,7 +18,9 @@ from PIL import Image
 from app.config import AppConfig
 
 
-DEFAULT_IMAGENET_CLASSES_URL = "https://raw.githubusercontent.com/pytorch/hub/master/imagenet_classes.txt"
+DEFAULT_IMAGENET_CLASSES_URL = (
+    "https://raw.githubusercontent.com/pytorch/hub/master/imagenet_classes.txt"
+)
 
 
 class ModelService:
@@ -38,14 +41,21 @@ class ModelService:
 
     async def initialize(self) -> None:
         """Load model in a thread to avoid blocking the event loop."""
-        self.logger.info("model_service.initialize", extra={"component": "model_service"})
+        self.logger.info(
+            "model_service.initialize", extra={"component": "model_service"}
+        )
         await asyncio.to_thread(self._load_model)
         # attempt to load ImageNet labels (local path or remote)
         await asyncio.to_thread(self._load_labels)
         if self.model is not None:
-            self.logger.info("model_service.ready", extra={"component": "model_service", "model": self.model_name})
+            self.logger.info(
+                "model_service.ready",
+                extra={"component": "model_service", "model": self.model_name},
+            )
         else:
-            self.logger.warning("model_service.degraded", extra={"component": "model_service"})
+            self.logger.warning(
+                "model_service.degraded", extra={"component": "model_service"}
+            )
 
     def _load_model(self) -> None:
         """Synchronous model loading implementation using torchvision.
@@ -67,7 +77,9 @@ class ModelService:
             model = None
 
             # If a pre-saved TorchScript model is provided, try to load it first
-            if getattr(self.config, "use_torchscript", False) and getattr(self.config, "torchscript_model_path", ""):
+            if getattr(self.config, "use_torchscript", False) and getattr(
+                self.config, "torchscript_model_path", ""
+            ):
                 ts_path = self.config.torchscript_model_path
                 try:
                     if os.path.isfile(ts_path):
@@ -75,7 +87,10 @@ class ModelService:
                         model.eval()
                         self.model = model
                         self.model_name = os.path.basename(ts_path)
-                        self.logger.info("loaded_torchscript_model", extra={"component": "model_service", "source": ts_path})
+                        self.logger.info(
+                            "loaded_torchscript_model",
+                            extra={"component": "model_service", "source": ts_path},
+                        )
                 except Exception:
                     self.logger.exception("failed_to_load_torchscript_model")
                     model = None
@@ -86,7 +101,10 @@ class ModelService:
                 model.eval()
                 self.model = model
                 self.model_name = "efficientnet_b0"
-                self.logger.info("model_loaded", extra={"component": "model_service", "model": self.model_name})
+                self.logger.info(
+                    "model_loaded",
+                    extra={"component": "model_service", "model": self.model_name},
+                )
 
                 # Apply dynamic quantization if requested (safe, targets Linear)
                 if getattr(self.config, "use_dynamic_quantization", False):
@@ -96,7 +114,13 @@ class ModelService:
                         self.model = torch.quantization.quantize_dynamic(
                             self.model, {torch.nn.Linear}, dtype=torch.qint8
                         )
-                        self.logger.info("applied_dynamic_quantization", extra={"component": "model_service", "model": self.model_name})
+                        self.logger.info(
+                            "applied_dynamic_quantization",
+                            extra={
+                                "component": "model_service",
+                                "model": self.model_name,
+                            },
+                        )
                     except Exception:
                         self.logger.exception("failed_to_apply_dynamic_quantization")
 
@@ -110,10 +134,18 @@ class ModelService:
                         except Exception:
                             scripted = torch.jit.script(self.model)
                         self.model = scripted
-                        self.logger.info("converted_model_to_torchscript", extra={"component": "model_service", "model": self.model_name})
+                        self.logger.info(
+                            "converted_model_to_torchscript",
+                            extra={
+                                "component": "model_service",
+                                "model": self.model_name,
+                            },
+                        )
 
                         # Persist TorchScript to disk if a path is configured and not present
-                        ts_path = getattr(self.config, "torchscript_model_path", "") or ""
+                        ts_path = (
+                            getattr(self.config, "torchscript_model_path", "") or ""
+                        )
                         if ts_path:
                             try:
                                 dirpath = os.path.dirname(ts_path)
@@ -125,21 +157,35 @@ class ModelService:
                                 except Exception:
                                     # non-fatal if chmod fails on some platforms
                                     pass
-                                self.logger.info("saved_torchscript_model", extra={"component": "model_service", "destination": ts_path})
+                                self.logger.info(
+                                    "saved_torchscript_model",
+                                    extra={
+                                        "component": "model_service",
+                                        "destination": ts_path,
+                                    },
+                                )
                             except Exception:
-                                self.logger.exception("failed_to_save_torchscript_model")
+                                self.logger.exception(
+                                    "failed_to_save_torchscript_model"
+                                )
                     except Exception:
                         self.logger.exception("failed_to_convert_model_to_torchscript")
 
             # Build standard preprocessing pipeline for ImageNet models
-            self.transforms = transforms.Compose([
-                transforms.Resize(256),
-                transforms.CenterCrop(224),
-                transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                                     std=[0.229, 0.224, 0.225]),
-            ])
-            self.logger.info("model_loaded", extra={"component": "model_service", "model": self.model_name})
+            self.transforms = transforms.Compose(
+                [
+                    transforms.Resize(256),
+                    transforms.CenterCrop(224),
+                    transforms.ToTensor(),
+                    transforms.Normalize(
+                        mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]
+                    ),
+                ]
+            )
+            self.logger.info(
+                "model_loaded",
+                extra={"component": "model_service", "model": self.model_name},
+            )
         except Exception as exc:  # pragma: no cover - environments may not have torch
             self.logger.exception("failed_to_load_torch_model")
             self._has_torch = False
@@ -158,7 +204,9 @@ class ModelService:
             candidates = []
             if self.config.model_path:
                 if os.path.isdir(self.config.model_path):
-                    candidates.append(os.path.join(self.config.model_path, "imagenet_classes.txt"))
+                    candidates.append(
+                        os.path.join(self.config.model_path, "imagenet_classes.txt")
+                    )
                 else:
                     candidates.append(self.config.model_path)
 
@@ -171,7 +219,13 @@ class ModelService:
                             lines = [l.strip() for l in fh.readlines() if l.strip()]
                             if lines:
                                 self.class_labels = lines
-                                self.logger.info("loaded_imagenet_labels_local", extra={"component": "model_service", "source": path})
+                                self.logger.info(
+                                    "loaded_imagenet_labels_local",
+                                    extra={
+                                        "component": "model_service",
+                                        "source": path,
+                                    },
+                                )
                                 return
                     except Exception:
                         continue
@@ -179,12 +233,21 @@ class ModelService:
             # fallback: try remote fetch
             try:
                 import urllib.request
-                with urllib.request.urlopen(DEFAULT_IMAGENET_CLASSES_URL, timeout=5) as resp:
+
+                with urllib.request.urlopen(
+                    DEFAULT_IMAGENET_CLASSES_URL, timeout=5
+                ) as resp:
                     data = resp.read().decode("utf-8")
                     lines = [l.strip() for l in data.splitlines() if l.strip()]
                     if lines:
                         self.class_labels = lines
-                        self.logger.info("loaded_imagenet_labels_remote", extra={"component": "model_service", "source": DEFAULT_IMAGENET_CLASSES_URL})
+                        self.logger.info(
+                            "loaded_imagenet_labels_remote",
+                            extra={
+                                "component": "model_service",
+                                "source": DEFAULT_IMAGENET_CLASSES_URL,
+                            },
+                        )
                         return
             except Exception:
                 self.logger.warning("failed_to_fetch_imagenet_labels")
@@ -198,7 +261,9 @@ class ModelService:
         keys `labels`, `confidences` and `model`.
         """
         if not self._has_torch or self.model is None or self.transforms is None:
-            raise RuntimeError("Model not available; ensure torch and torchvision are installed and the model is loaded")
+            raise RuntimeError(
+                "Model not available; ensure torch and torchvision are installed and the model is loaded"
+            )
         return await asyncio.to_thread(self._predict_sync, input_data, topk)
 
     def _predict_sync(self, input_data: bytes, topk: int = 5) -> dict:
@@ -231,7 +296,13 @@ class ModelService:
             else:
                 labels: List[str] = [f"class_{int(i)}" for i in topk_indices]
 
-            return {"labels": labels, "confidences": confidences, "model": self.model_name}
+            return {
+                "labels": labels,
+                "confidences": confidences,
+                "model": self.model_name,
+            }
         except Exception as exc:
-            self.logger.exception("inference_error", extra={"component": "model_service"})
-            raise RuntimeError("Inference failed") from exc 
+            self.logger.exception(
+                "inference_error", extra={"component": "model_service"}
+            )
+            raise RuntimeError("Inference failed") from exc

@@ -29,4 +29,4 @@ class RequestMetricsMiddleware(BaseHTTPMiddleware):
                 except Exception:
                     logger.exception("failed_to_record_failure")
             logger.exception("unhandled_request_exception")
-            raise 
+            raise

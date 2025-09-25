@@ -11,4 +11,4 @@ def test_stats_increment_and_snapshot():
     assert snap["total_requests"] == 2
     assert snap["successful_requests"] == 1
     assert snap["failed_requests"] == 1
-    assert snap["average_inference_ms"] == 123.4 
+    assert snap["average_inference_ms"] == 123.4

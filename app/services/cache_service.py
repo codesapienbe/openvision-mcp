@@ -1,4 +1,5 @@
 """Simple in-memory TTL cache service used for duplicate request caching."""
+
 from __future__ import annotations
 
 import threading
@@ -35,7 +36,9 @@ class CacheService:
             return value
 
     def set(self, key: str, value: Any, ttl_seconds: Optional[int] = None) -> None:
-        expires = time.time() + (ttl_seconds if ttl_seconds is not None else self.default_ttl_seconds)
+        expires = time.time() + (
+            ttl_seconds if ttl_seconds is not None else self.default_ttl_seconds
+        )
         with self._lock:
             if len(self._store) >= self.max_size:
                 # simple eviction: remove oldest entry
@@ -48,4 +51,4 @@ class CacheService:
 
     def clear(self) -> None:
         with self._lock:
-            self._store.clear() 
+            self._store.clear()

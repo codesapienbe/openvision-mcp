@@ -45,7 +45,9 @@ async def on_startup() -> None:
     # Register rate limiter after settings are available
     settings = get_settings()
     if getattr(settings, "rate_limit_per_minute", 0) > 0:
-        app.add_middleware(RateLimitMiddleware, calls_per_minute=settings.rate_limit_per_minute)
+        app.add_middleware(
+            RateLimitMiddleware, calls_per_minute=settings.rate_limit_per_minute
+        )
 
     # Integrate Prometheus instrumentation (optional)
     try:
@@ -59,8 +61,14 @@ async def on_startup() -> None:
         app.state.instrumentator = instrumentator
         # create custom metrics: inference histogram and batch queue gauge
         try:
-            inference_hist = Histogram("robovision_inference_seconds", "Per-sample inference time seconds", ["model"])
-            batch_queue_gauge = Gauge("robovision_batch_queue_length", "Batch queue length", ["model"])
+            inference_hist = Histogram(
+                "robovision_inference_seconds",
+                "Per-sample inference time seconds",
+                ["model"],
+            )
+            batch_queue_gauge = Gauge(
+                "robovision_batch_queue_length", "Batch queue length", ["model"]
+            )
             app.state.instrumentator_metrics = {
                 "inference_histogram": inference_hist,
                 "batch_queue_gauge": batch_queue_gauge,
@@ -94,7 +102,10 @@ app.include_router(health_router)
 async def global_exception_handler(request: Request, exc: Exception):
     logger = getattr(request.app.state, "logger", get_logger("robovision.app"))
     corr_id = getattr(request.state, "correlation_id", None)
-    logger.exception("unhandled_exception", extra={"component": "exceptions", "correlation_id": corr_id})
+    logger.exception(
+        "unhandled_exception",
+        extra={"component": "exceptions", "correlation_id": corr_id},
+    )
     body = {"detail": "Internal server error"}
     if corr_id:
         body["correlation_id"] = corr_id
@@ -124,4 +135,4 @@ async def on_shutdown() -> None:
             await batch.stop()
             logger.info("batch_service_stopped", extra={"component": "shutdown"})
         except Exception:
-            logger.exception("failed_to_stop_batch_service") 
+            logger.exception("failed_to_stop_batch_service")

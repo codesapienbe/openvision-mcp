@@ -1,11 +1,14 @@
 """Application configuration using Pydantic BaseSettings."""
+
 from typing import List
 
 try:
     from pydantic import BaseSettings as _PydanticBaseSettings  # type: ignore
 except Exception:  # pragma: no cover - fallback for analysis/linter environments
+
     class _PydanticBaseSettings:  # type: ignore
         """Minimal fallback when pydantic is unavailable in the analysis env."""
+
         pass
 
 
@@ -52,4 +55,4 @@ class AppConfig(_PydanticBaseSettings):
     # rate limiting (requests per minute) - set to 0 to disable
     rate_limit_per_minute: int = 60
 
-    model_config = {"env_file": ".env", "env_file_encoding": "utf-8"} 
+    model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}

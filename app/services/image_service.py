@@ -1,4 +1,5 @@
 """Image processing utilities: validation and preprocessing helpers."""
+
 from __future__ import annotations
 
 import io
@@ -20,6 +21,7 @@ class ImageService:
 
         Runs image IO in a thread to avoid blocking the event loop.
         """
+
         def _load() -> Image.Image:
             try:
                 image = Image.open(io.BytesIO(image_bytes))
@@ -37,15 +39,18 @@ class ImageService:
 
         return await asyncio.to_thread(_load)
 
-    async def preprocess_for_model(self, image: Image.Image, size: Tuple[int, int] = (224, 224)) -> bytes:
+    async def preprocess_for_model(
+        self, image: Image.Image, size: Tuple[int, int] = (224, 224)
+    ) -> bytes:
         """Simple preprocessing: resize and return raw bytes suitable for model input.
 
         Keep this function minimal; model-specific transforms should be added later.
         """
+
         def _proc() -> bytes:
             img = image.resize(size)
             buf = io.BytesIO()
             img.save(buf, format="JPEG")
             return buf.getvalue()
 
-        return await asyncio.to_thread(_proc) 
+        return await asyncio.to_thread(_proc)

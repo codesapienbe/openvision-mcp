@@ -25,7 +25,11 @@ async def readiness(request: Request) -> dict:
 
     model_loaded = False
     model_name = None
-    if model_service is not None and getattr(model_service, "model", None) is not None and getattr(model_service, "_has_torch", False):
+    if (
+        model_service is not None
+        and getattr(model_service, "model", None) is not None
+        and getattr(model_service, "_has_torch", False)
+    ):
         model_loaded = True
         model_name = getattr(model_service, "model_name", None)
 
@@ -61,4 +65,4 @@ async def liveness(request: Request) -> dict:
         "live": True,
         "timestamp": datetime.utcnow().isoformat() + "Z",
         "uptime_seconds": uptime_seconds,
-    } 
+    }

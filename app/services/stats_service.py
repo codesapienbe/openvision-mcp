@@ -1,4 +1,5 @@
 """Statistics collection service for request and inference metrics."""
+
 from __future__ import annotations
 
 import threading
@@ -38,4 +39,4 @@ class StatsService:
                 "successful_requests": self.successful_requests,
                 "failed_requests": self.failed_requests,
                 "average_inference_ms": avg,
-            } 
+            }

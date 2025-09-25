@@ -3,6 +3,7 @@
 This service collects incoming inference requests and runs them as a single
 batch on the model to increase GPU/CPU utilization efficiency.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -19,7 +20,14 @@ class BatchService:
     falls back to calling the model service per-request.
     """
 
-    def __init__(self, model_service: Any, logger: logging.Logger, batch_size: int = 8, batch_timeout: float = 0.05, topk: int = 5) -> None:
+    def __init__(
+        self,
+        model_service: Any,
+        logger: logging.Logger,
+        batch_size: int = 8,
+        batch_timeout: float = 0.05,
+        topk: int = 5,
+    ) -> None:
         self.model_service = model_service
         self.logger = logger
         self.batch_size = batch_size
@@ -62,6 +70,7 @@ class BatchService:
     async def _worker(self) -> None:
         import torch
         import numpy as np
+
         try:
             while not self._stopped:
                 batch: list[tuple[bytes, asyncio.Future]] = []
@@ -72,9 +81,15 @@ class BatchService:
 
                     # update queue gauge if available
                     try:
-                        if self.metrics and self.metrics.get("batch_queue_gauge") is not None:
+                        if (
+                            self.metrics
+                            and self.metrics.get("batch_queue_gauge") is not None
+                        ):
                             g = self.metrics.get("batch_queue_gauge")
-                            model_label = getattr(self.model_service, "model_name", "unknown") or "unknown"
+                            model_label = (
+                                getattr(self.model_service, "model_name", "unknown")
+                                or "unknown"
+                            )
                             try:
                                 if g is not None:
                                     g.labels(model=model_label).set(self._queue.qsize())
@@ -87,7 +102,11 @@ class BatchService:
                     start_time = asyncio.get_event_loop().time()
                     # try to gather up to batch_size items
                     while len(batch) < self.batch_size:
-                        timeout = max(0, self.batch_timeout - (asyncio.get_event_loop().time() - start_time))
+                        timeout = max(
+                            0,
+                            self.batch_timeout
+                            - (asyncio.get_event_loop().time() - start_time),
+                        )
                         try:
                             item = await asyncio.wait_for(self._queue.get(), timeout)
                             batch.append(item)
@@ -101,10 +120,17 @@ class BatchService:
                     for b, _ in batch:
                         try:
                             from PIL import Image
+
                             # load image in a thread
-                            img = await asyncio.to_thread(lambda data=b: Image.open(io.BytesIO(data)).convert("RGB"))
+                            img = await asyncio.to_thread(
+                                lambda data=b: Image.open(io.BytesIO(data)).convert(
+                                    "RGB"
+                                )
+                            )
                             # apply transforms in a thread
-                            tensor = await asyncio.to_thread(self.model_service.transforms, img)
+                            tensor = await asyncio.to_thread(
+                                self.model_service.transforms, img
+                            )
                             tensors.append(tensor)
                         except Exception:
                             tensors.append(None)
@@ -118,28 +144,43 @@ class BatchService:
                         continue
 
                     batch_tensors = [tensors[i] for i in valid_indices]
-                    batch_tensor = torch.stack(batch_tensors).to(self.model_service.device)
+                    batch_tensor = torch.stack(batch_tensors).to(
+                        self.model_service.device
+                    )
 
                     # run inference in a thread to avoid blocking the event loop
                     batch_start = time.time()
+
                     def _run_inference(tensor_input):
                         with torch.no_grad():
                             outputs = self.model_service.model(tensor_input)
-                            return torch.nn.functional.softmax(outputs, dim=1).cpu().numpy()
+                            return (
+                                torch.nn.functional.softmax(outputs, dim=1)
+                                .cpu()
+                                .numpy()
+                            )
 
                     probs = await asyncio.to_thread(_run_inference, batch_tensor)
                     batch_elapsed = time.time() - batch_start
 
                     # record histogram per-sample if available
                     try:
-                        if self.metrics and self.metrics.get("inference_histogram") is not None:
+                        if (
+                            self.metrics
+                            and self.metrics.get("inference_histogram") is not None
+                        ):
                             hist = self.metrics.get("inference_histogram")
-                            model_label = getattr(self.model_service, "model_name", "unknown") or "unknown"
+                            model_label = (
+                                getattr(self.model_service, "model_name", "unknown")
+                                or "unknown"
+                            )
                             per_sample = batch_elapsed / max(1, len(valid_indices))
                             for _ in range(len(valid_indices)):
                                 try:
                                     if hist is not None:
-                                        hist.labels(model=model_label).observe(per_sample)
+                                        hist.labels(model=model_label).observe(
+                                            per_sample
+                                        )
                                 except Exception:
                                     pass
                     except Exception:
@@ -153,13 +194,22 @@ class BatchService:
                                 fut.set_exception(RuntimeError("Invalid image input"))
                             continue
                         arr = probs[vi]
-                        topk_indices = arr.argsort()[-self.topk:][::-1]
+                        topk_indices = arr.argsort()[-self.topk :][::-1]
                         confidences = [float(arr[int(i)]) for i in topk_indices]
-                        if getattr(self.model_service, "class_labels", None) and len(self.model_service.class_labels) > max(topk_indices):
-                            labels = [self.model_service.class_labels[int(i)] for i in topk_indices]
+                        if getattr(self.model_service, "class_labels", None) and len(
+                            self.model_service.class_labels
+                        ) > max(topk_indices):
+                            labels = [
+                                self.model_service.class_labels[int(i)]
+                                for i in topk_indices
+                            ]
                         else:
                             labels = [f"class_{int(i)}" for i in topk_indices]
-                        result = {"labels": labels, "confidences": confidences, "model": self.model_service.model_name}
+                        result = {
+                            "labels": labels,
+                            "confidences": confidences,
+                            "model": self.model_service.model_name,
+                        }
                         if not fut.done():
                             fut.set_result(result)
                         vi += 1
@@ -172,4 +222,4 @@ class BatchService:
         except asyncio.CancelledError:
             pass
         except Exception:
-            self.logger.exception("batch_worker_fatal") 
+            self.logger.exception("batch_worker_fatal")

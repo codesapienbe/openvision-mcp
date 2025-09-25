@@ -4,7 +4,13 @@ import time
 import hashlib
 from uuid import uuid4
 from datetime import datetime
-from app.dependencies import get_image_service, get_model_service, get_stats_service, get_cache_service, get_batch_service
+from app.dependencies import (
+    get_image_service,
+    get_model_service,
+    get_stats_service,
+    get_cache_service,
+    get_batch_service,
+)
 from app.models.responses import PredictResponse
 from app.utils.logging import get_logger
 import os
@@ -51,7 +57,7 @@ async def predict(
 
         # record success metrics
         stats_service.increment_request(success=True)
-        elapsed_sec = (time.time() - start)
+        elapsed_sec = time.time() - start
         stats_service.record_inference_time(elapsed_sec * 1000.0)
 
         prediction = {
@@ -68,18 +74,27 @@ async def predict(
 
     except ValueError as exc:
         stats_service.increment_request(success=False)
-        logger.warning("invalid_input", extra={"component": "inference", "message": str(exc)})
+        logger.warning(
+            "invalid_input", extra={"component": "inference", "message": str(exc)}
+        )
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
     except RuntimeError as exc:
         stats_service.increment_request(success=False)
-        logger.error("model_unavailable", extra={"component": "inference", "message": str(exc)})
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
+        logger.error(
+            "model_unavailable", extra={"component": "inference", "message": str(exc)}
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
+        )
 
     except Exception as exc:  # pragma: no cover - unexpected
         stats_service.increment_request(success=False)
         logger.exception("inference_failed")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error",
+        )
 
     finally:
         try:
@@ -105,4 +120,4 @@ async def predict(
                         except Exception:
                             pass
         except Exception:
-            pass 
+            pass

@@ -1,4 +1,5 @@
 """FastAPI dependency providers and application setup helpers."""
+
 from functools import lru_cache
 from fastapi import FastAPI, Request
 
@@ -31,9 +32,13 @@ async def setup_app(app: FastAPI) -> None:
         if int(settings.batch_size) <= 0:
             raise ValueError(f"BATCH_SIZE must be > 0: {settings.batch_size}")
         if int(settings.max_image_size_mb) <= 0:
-            raise ValueError(f"MAX_IMAGE_SIZE_MB must be > 0: {settings.max_image_size_mb}")
+            raise ValueError(
+                f"MAX_IMAGE_SIZE_MB must be > 0: {settings.max_image_size_mb}"
+            )
         if int(settings.rate_limit_per_minute) < 0:
-            raise ValueError(f"RATE_LIMIT_PER_MINUTE must be >= 0: {settings.rate_limit_per_minute}")
+            raise ValueError(
+                f"RATE_LIMIT_PER_MINUTE must be >= 0: {settings.rate_limit_per_minute}"
+            )
     except Exception as exc:
         logger.exception("invalid_configuration", extra={"component": "startup"})
         raise
@@ -75,4 +80,4 @@ def get_cache_service(request: Request) -> CacheService:
 
 
 def get_batch_service(request: Request) -> BatchService:
-    return request.app.state.batch_service 
+    return request.app.state.batch_service

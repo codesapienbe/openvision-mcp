@@ -40,4 +40,4 @@ async def test_predict_endpoint_with_fake_batch(monkeypatch):
         assert j["labels"] == ["test_label"]
         assert j["model"] == "fake_model"
 
-    app.dependency_overrides.pop(get_batch_service, None) 
+    app.dependency_overrides.pop(get_batch_service, None)

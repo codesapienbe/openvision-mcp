@@ -25,4 +25,4 @@ async def statistics(stats_service=Depends(get_stats_service)) -> StatsResponse:
         )
     except Exception as exc:
         logger.exception("failed_to_collect_statistics")
-        raise 
+        raise

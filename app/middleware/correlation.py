@@ -13,4 +13,4 @@ class CorrelationIdMiddleware(BaseHTTPMiddleware):
         request.state.correlation_id = corr_id
         response = await call_next(request)
         response.headers[CORRELATION_HEADER] = corr_id
-        return response 
+        return response

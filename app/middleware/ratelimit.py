@@ -33,7 +33,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
             # refill
             delta = now - rec["last"]
-            rec["tokens"] = min(rec["tokens"] + delta * self.tokens_per_sec, self.calls_per_minute)
+            rec["tokens"] = min(
+                rec["tokens"] + delta * self.tokens_per_sec, self.calls_per_minute
+            )
             rec["last"] = now
             if rec["tokens"] >= 1.0:
                 rec["tokens"] -= 1.0
@@ -45,6 +47,10 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         client_host = request.client.host if request.client else "unknown"
         allowed = self._allow_request(client_host)
         if not allowed:
-            logger.warning("rate_limited", extra={"component": "ratelimit", "ip": client_host})
-            return Response(content="Too many requests", status_code=HTTP_429_TOO_MANY_REQUESTS)
-        return await call_next(request) 
+            logger.warning(
+                "rate_limited", extra={"component": "ratelimit", "ip": client_host}
+            )
+            return Response(
+                content="Too many requests", status_code=HTTP_429_TOO_MANY_REQUESTS
+            )
+        return await call_next(request)
