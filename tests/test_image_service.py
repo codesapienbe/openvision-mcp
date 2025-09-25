@@ -1,10 +1,11 @@
-import io
 import asyncio
+import io
+
 from PIL import Image
 import pytest
 
-from app.services.image_service import ImageService
 from app.config import AppConfig
+from app.services.image_service import ImageService
 
 
 @pytest.mark.asyncio

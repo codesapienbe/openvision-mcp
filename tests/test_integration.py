@@ -3,8 +3,8 @@ import pytest
 from PIL import Image
 from httpx import AsyncClient
 
-from app.main import app
 from app.dependencies import get_batch_service
+from app.main import app
 
 
 class FakeBatchService:

@@ -12,7 +12,8 @@ import asyncio
 import io
 import logging
 import os
-from typing import Any, Optional, List
+from typing import Any, List, Optional
+
 from PIL import Image
 
 from app.config import AppConfig

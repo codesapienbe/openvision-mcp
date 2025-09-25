@@ -1,8 +1,9 @@
-import pytest
 import asyncio
 
-from app.services.model_service import ModelService
+import pytest
+
 from app.config import AppConfig
+from app.services.model_service import ModelService
 from app.utils.logging import get_logger
 
 

@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import asyncio
 import io
-from typing import Any
 import logging
 import time
+from typing import Any
 
 
 class BatchService:

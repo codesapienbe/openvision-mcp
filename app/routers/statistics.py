@@ -1,5 +1,7 @@
-from fastapi import APIRouter, Depends
 from datetime import datetime
+
+from fastapi import APIRouter, Depends
+
 from app.dependencies import get_stats_service
 from app.models.responses import StatsResponse
 from app.utils.logging import get_logger

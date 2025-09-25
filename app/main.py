@@ -1,17 +1,19 @@
 import time
 from datetime import datetime
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+
 from app.utils.logging import get_logger
-from app.dependencies import setup_app, get_settings
+from app.dependencies import get_settings, setup_app
+from app.middleware.correlation import CorrelationIdMiddleware
+from app.middleware.metrics import RequestMetricsMiddleware
+from app.middleware.ratelimit import RateLimitMiddleware
+from app.middleware.security import SecurityHeadersMiddleware
+from app.routers.health import router as health_router
 from app.routers.inference import router as inference_router
 from app.routers.statistics import router as statistics_router
-from app.routers.health import router as health_router
-from app.middleware.metrics import RequestMetricsMiddleware
-from app.middleware.correlation import CorrelationIdMiddleware
-from app.middleware.security import SecurityHeadersMiddleware
-from app.middleware.ratelimit import RateLimitMiddleware
 
 
 app = FastAPI(title="Robovision Inference Server", version="0.1.0")

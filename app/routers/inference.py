@@ -1,9 +1,12 @@
-from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
-from fastapi import status
-import time
 import hashlib
-from uuid import uuid4
+import os
+import tempfile
+import time
 from datetime import datetime
+from uuid import uuid4
+
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+
 from app.dependencies import (
     get_image_service,
     get_model_service,
@@ -13,8 +16,6 @@ from app.dependencies import (
 )
 from app.models.responses import PredictResponse
 from app.utils.logging import get_logger
-import os
-import tempfile
 
 router = APIRouter(prefix="/v1")
 

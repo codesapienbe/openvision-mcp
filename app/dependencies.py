@@ -4,11 +4,11 @@ from functools import lru_cache
 from fastapi import FastAPI, Request
 
 from app.config import AppConfig
-from app.services.model_service import ModelService
-from app.services.image_service import ImageService
-from app.services.stats_service import StatsService
-from app.services.cache_service import CacheService
 from app.services.batch_service import BatchService
+from app.services.cache_service import CacheService
+from app.services.image_service import ImageService
+from app.services.model_service import ModelService
+from app.services.stats_service import StatsService
 from app.utils.logging import get_logger
 
 
