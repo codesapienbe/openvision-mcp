@@ -10,6 +10,7 @@ help:
 	@echo "  test     - run tests"
 	@echo "  clean    - stop containers and remove images/volumes for the app service"
 	@echo "  stop     - stop the app service"
+	@echo "  logs     - show the logs for the app service"
 	@echo "  help     - show this help message"
 
 
@@ -24,6 +25,10 @@ run:
 stop:
 	@echo "Stopping app service via docker-compose..."
 	docker-compose down
+
+logs:
+	@echo "Showing the logs for the app service..."
+	docker-compose logs -f app
 
 clean:
 	@echo "Stopping and removing containers, networks, images and volumes for the app service..."
