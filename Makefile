@@ -24,7 +24,8 @@ clean:
 
 lint:
 	@echo "Running linters: isort (black profile), black (check), ruff (installing missing packages if needed)"
-	@python -m pip install --upgrade isort black ruff
+	@python -m pip install --upgrade isort black ruff flake8
 	@python -m isort .
 	@python -m black .
 	@python -m ruff check .
+	@python -m flake8 --max-line-length=88 .
