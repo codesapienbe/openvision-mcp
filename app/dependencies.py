@@ -1,6 +1,7 @@
 """FastAPI dependency providers and application setup helpers."""
 
 from functools import lru_cache
+
 from fastapi import FastAPI, Request
 
 from app.config import AppConfig

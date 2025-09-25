@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import io
 import asyncio
+import io
 from typing import Tuple
+
 from PIL import Image, UnidentifiedImageError
 
 from app.config import AppConfig

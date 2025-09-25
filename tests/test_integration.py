@@ -1,7 +1,8 @@
 import io
+
 import pytest
-from PIL import Image
 from httpx import AsyncClient
+from PIL import Image
 
 from app.dependencies import get_batch_service
 from app.main import app

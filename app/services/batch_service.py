@@ -68,8 +68,8 @@ class BatchService:
         return await fut
 
     async def _worker(self) -> None:
-        import torch
         import numpy as np
+        import torch
 
         try:
             while not self._stopped:

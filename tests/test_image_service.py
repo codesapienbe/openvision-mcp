@@ -1,8 +1,8 @@
 import asyncio
 import io
 
-from PIL import Image
 import pytest
+from PIL import Image
 
 from app.config import AppConfig
 from app.services.image_service import ImageService

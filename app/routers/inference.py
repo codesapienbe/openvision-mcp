@@ -8,11 +8,11 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from app.dependencies import (
+    get_batch_service,
+    get_cache_service,
     get_image_service,
     get_model_service,
     get_stats_service,
-    get_cache_service,
-    get_batch_service,
 )
 from app.models.responses import PredictResponse
 from app.utils.logging import get_logger

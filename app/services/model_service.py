@@ -18,7 +18,6 @@ from PIL import Image
 
 from app.config import AppConfig
 
-
 DEFAULT_IMAGENET_CLASSES_URL = (
     "https://raw.githubusercontent.com/pytorch/hub/master/imagenet_classes.txt"
 )

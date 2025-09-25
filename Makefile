@@ -1,5 +1,5 @@
 # Simplified Makefile: Docker-first workflows only
-.PHONY: help build run clean
+.PHONY: help build run clean lint
 
 help:
 	@echo "Usage: make <target>"
@@ -21,3 +21,10 @@ clean:
 	docker-compose down --rmi local --volumes --remove-orphans
 	@echo "Pruning dangling images and unused build cache"
 	docker image prune -f || true
+
+lint:
+	@echo "Running linters: isort (black profile), black (check), ruff (installing missing packages if needed)"
+	@python -m pip install --upgrade isort black ruff
+	@python -m isort .
+	@python -m black .
+	@python -m ruff check .
