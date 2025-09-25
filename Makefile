@@ -1,0 +1,23 @@
+# Simplified Makefile: Docker-first workflows only
+.PHONY: help build run clean
+
+help:
+	@echo "Usage: make <target>"
+	@echo "Targets:"
+	@echo "  build    - build Docker image for app service"
+	@echo "  run      - run the app via docker-compose (exposes 8000)"
+	@echo "  clean    - stop containers and remove images/volumes for the app service"
+
+build:
+	@echo "Building Docker image 'robovision-inference' using docker-compose..."
+	docker-compose build --pull app
+
+run:
+	@echo "Starting app service via docker-compose (will start dependencies)..."
+	docker-compose up --build app
+
+clean:
+	@echo "Stopping and removing containers, networks, images and volumes for the app service..."
+	docker-compose down --rmi local --volumes --remove-orphans
+	@echo "Pruning dangling images and unused build cache"
+	docker image prune -f || true
