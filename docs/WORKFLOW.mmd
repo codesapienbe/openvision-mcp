@@ -1,0 +1,183 @@
+graph TB
+    %% User interactions and external systems
+    Client[👤 Client Application]
+    LoadBalancer[🔀 Load Balancer]
+    MonitoringSystem[📊 Monitoring System]
+
+    %% Main application components
+    subgraph "FastAPI Application"
+        MainApp[🚀 FastAPI Main App]
+        HealthRouter[💚 Health Router]
+        InferenceRouter[🔮 Inference Router]
+        StatsRouter[📈 Statistics Router]
+        
+        subgraph "Services Layer"
+            ModelService[🧠 Model Service]
+            ImageService[🖼️ Image Service]
+            StatsService[📊 Stats Service]
+        end
+        
+        subgraph "Dependencies"
+            ModelDep[🏭 Model Dependency]
+            StatsDep[📝 Stats Dependency]
+        end
+    end
+
+    %% External systems
+    ModelStorage[💾 Model Storage]
+    MetricsDB[🗄️ Metrics Database]
+    LogAggregator[📋 Log Aggregator]
+
+    %% Workflow 1: Application Startup
+    subgraph "🚀 Application Startup Workflow"
+        Start([Application Start]) --> LoadModel[Load ML Model]
+        LoadModel --> ValidateModel[Validate Model]
+        ValidateModel --> InitServices[Initialize Services]
+        InitServices --> StartServer[Start FastAPI Server]
+        StartServer --> RegisterRoutes[Register API Routes]
+        RegisterRoutes --> Ready([Ready for Requests])
+    end
+
+    %% Workflow 2: Health Check Flow
+    subgraph "💚 Health Check Workflow"
+        HealthReq[Health Check Request] --> CheckModel[Check Model Status]
+        CheckModel --> CheckServices[Check Services]
+        CheckServices --> CheckMemory[Check Memory Usage]
+        CheckMemory --> HealthResp[Health Response]
+    end
+
+    %% Workflow 3: Image Inference Flow
+    subgraph "🔮 Image Inference Workflow"
+        ImageReq[Image Upload Request] --> ValidateImage[Validate Image Format]
+        ValidateImage --> ProcessImage[Process Image]
+        ProcessImage --> RunInference[Run Model Inference]
+        RunInference --> PostProcess[Post-process Results]
+        PostProcess --> RecordStats[Record Statistics]
+        RecordStats --> InferenceResp[Inference Response]
+    end
+
+    %% Workflow 4: Statistics Collection Flow
+    subgraph "📊 Statistics Workflow"
+        StatsReq[Statistics Request] --> CollectMetrics[Collect System Metrics]
+        CollectMetrics --> AggregateStats[Aggregate Statistics]
+        AggregateStats --> CalcThroughput[Calculate Throughput]
+        CalcThroughput --> StatsResp[Statistics Response]
+    end
+
+    %% Workflow 5: Error Handling Flow
+    subgraph "⚠️ Error Handling Workflow"
+        Error[Error Detected] --> LogError[Log Error Details]
+        LogError --> DetermineType[Determine Error Type]
+        DetermineType --> ClientError{Client Error?}
+        ClientError -->|Yes| Return4xx[Return 4xx Response]
+        ClientError -->|No| ServerError[Server Error]
+        ServerError --> Return5xx[Return 5xx Response]
+        Return4xx --> UpdateStats[Update Error Stats]
+        Return5xx --> UpdateStats
+        UpdateStats --> AlertIfNeeded[Alert if Needed]
+    end
+
+    %% Workflow 6: Monitoring & Metrics Flow
+    subgraph "📈 Monitoring Workflow"
+        MetricEvent[Metric Event] --> CollectMetric[Collect Metric]
+        CollectMetric --> StoreMetric[Store in Memory]
+        StoreMetric --> ExportMetric[Export to Prometheus]
+        ExportMetric --> Dashboard[Update Dashboard]
+    end
+
+    %% Workflow 7: Request Lifecycle
+    subgraph "🔄 Request Lifecycle Workflow"
+        IncomingReq[Incoming Request] --> Middleware[Apply Middleware]
+        Middleware --> RouteMatch[Route Matching]
+        RouteMatch --> Validation[Request Validation]
+        Validation --> DependencyInj[Dependency Injection]
+        DependencyInj --> Handler[Execute Handler]
+        Handler --> Response[Generate Response]
+        Response --> Middleware2[Response Middleware]
+        Middleware2 --> SendResponse[Send Response]
+    end
+
+    %% Workflow 8: Background Tasks Flow
+    subgraph "🔄 Background Tasks Workflow"
+        BackgroundTrigger[Background Task Trigger] --> QueueTask[Queue Task]
+        QueueTask --> ExecuteAsync[Execute Asynchronously]
+        ExecuteAsync --> Cleanup[Cleanup Resources]
+        Cleanup --> LogCompletion[Log Task Completion]
+    end
+
+    %% Workflow 9: Docker Container Lifecycle
+    subgraph "🐳 Docker Lifecycle Workflow"
+        DockerStart[Container Start] --> LoadEnvVars[Load Environment Variables]
+        LoadEnvVars --> InstallDeps[Install Dependencies]
+        InstallDeps --> StartApp[Start Application]
+        StartApp --> HealthCheck[Docker Health Check]
+        HealthCheck --> Running[Container Running]
+        Running --> Shutdown[Graceful Shutdown]
+        Shutdown --> Cleanup2[Cleanup Resources]
+    end
+
+    %% Workflow 10: Performance Optimization Flow
+    subgraph "⚡ Performance Optimization Workflow"
+        PerfMonitor[Performance Monitoring] --> DetectBottleneck[Detect Bottleneck]
+        DetectBottleneck --> AnalyzeMetrics[Analyze Metrics]
+        AnalyzeMetrics --> OptimizeCode[Optimize Code Path]
+        OptimizeCode --> CacheResults[Cache Results]
+        CacheResults --> AsyncProcess[Async Processing]
+        AsyncProcess --> ValidateImprovement[Validate Improvement]
+    end
+
+    %% Main connections
+    Client --> LoadBalancer
+    LoadBalancer --> MainApp
+    MainApp --> HealthRouter
+    MainApp --> InferenceRouter
+    MainApp --> StatsRouter
+
+    %% Service connections
+    HealthRouter --> ModelService
+    InferenceRouter --> ModelService
+    InferenceRouter --> ImageService
+    InferenceRouter --> StatsService
+    StatsRouter --> StatsService
+
+    %% Dependency connections
+    ModelService --> ModelDep
+    StatsService --> StatsDep
+
+    %% External connections
+    ModelService --> ModelStorage
+    StatsService --> MetricsDB
+    MainApp --> LogAggregator
+    StatsService --> MonitoringSystem
+
+    %% Workflow triggers
+    LoadBalancer -.-> IncomingReq
+    HealthRouter -.-> HealthReq
+    InferenceRouter -.-> ImageReq
+    StatsRouter -.-> StatsReq
+
+    %% Error flows
+    ModelService -.-> Error
+    ImageService -.-> Error
+    InferenceRouter -.-> Error
+
+    %% Background processes
+    StatsService -.-> BackgroundTrigger
+    ModelService -.-> MetricEvent
+
+    %% Performance monitoring
+    MainApp -.-> PerfMonitor
+    MonitoringSystem -.-> PerfMonitor
+
+    %% Styling
+    classDef primary fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef service fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef workflow fill:#e8f5e8,stroke:#2e7d32,stroke-width:2px
+    classDef external fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef error fill:#ffebee,stroke:#c62828,stroke-width:2px
+
+    class MainApp,HealthRouter,InferenceRouter,StatsRouter primary
+    class ModelService,ImageService,StatsService service
+    class Ready,HealthResp,InferenceResp,StatsResp workflow
+    class ModelStorage,MetricsDB,LogAggregator,MonitoringSystem external
+    class Error,Return4xx,Return5xx error
