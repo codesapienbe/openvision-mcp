@@ -28,7 +28,7 @@ services:
       - ./prometheus:/etc/prometheus
 
   grafana:
-    image: grafana/grafana:10.5.0
+    image: grafana/grafana:latest
     ports:
       - "3000:3000"
     volumes:

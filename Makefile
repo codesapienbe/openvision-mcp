@@ -6,6 +6,8 @@ help:
 	@echo "Targets:"
 	@echo "  build    - build Docker image for app service"
 	@echo "  run      - run the app via docker-compose (exposes 8000)"
+	@echo "  lint     - run linters: isort (black profile), black (check), ruff (installing missing packages if needed)"
+	@echo "  test     - run tests"
 	@echo "  clean    - stop containers and remove images/volumes for the app service"
 
 build:
@@ -29,3 +31,10 @@ lint:
 	@python -m black .
 	@python -m ruff check .
 	@python -m flake8 --max-line-length=88 .
+
+test:
+	@echo "Running tests..."
+	@python -m pip install --upgrade pip
+	@python -c "import pathlib,sys,subprocess; p=pathlib.Path('requirements-ci.txt');
+	if p.exists(): subprocess.check_call([sys.executable,'-m','pip','install','-r','requirements-ci.txt'])"
+	@python -m pytest -q
