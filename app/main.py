@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.dependencies import get_settings, setup_app
 from app.middleware.correlation import CorrelationIdMiddleware
+from app.middleware.log_enricher import LoggingContextMiddleware
 from app.middleware.metrics import RequestMetricsMiddleware
 from app.middleware.ratelimit import RateLimitMiddleware
 from app.middleware.security import SecurityHeadersMiddleware
@@ -17,24 +18,34 @@ from app.utils.logging import get_logger
 
 app = FastAPI(title="Robovision Inference Server", version="0.1.0")
 
-# Development CORS - tightened in later batches for production
+# Load settings early to configure CORS and other behavior
+settings = get_settings()
+
+# Configure CORS using explicit allowed origins from configuration. By
+# default this is tightened for local development; override via environment
+# variables for other deployments. Avoid allowing `*` in production configs.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=getattr(settings, "allowed_origins", ["http://localhost:3000"]),
+    allow_credentials=getattr(settings, "cors_allow_credentials", False),
+    allow_methods=getattr(settings, "cors_allow_methods", ["GET", "POST", "OPTIONS"]),
+    allow_headers=getattr(
+        settings,
+        "cors_allow_headers",
+        ["Authorization", "Content-Type", "X-Requested-With", "X-Correlation-ID", "X-Request-ID"],
+    ),
 )
 
 # Metrics middleware should be registered early to capture all requests
 app.add_middleware(RequestMetricsMiddleware)
 # Correlation id middleware
 app.add_middleware(CorrelationIdMiddleware)
+# Logging context enrichment (adds request_id/correlation_id to log records)
+app.add_middleware(LoggingContextMiddleware)
 # Security headers
 app.add_middleware(SecurityHeadersMiddleware)
 
 # Register rate limiter middleware if enabled
-settings = get_settings()
 if getattr(settings, "rate_limit_per_minute", 0) > 0:
     app.add_middleware(
         RateLimitMiddleware, calls_per_minute=settings.rate_limit_per_minute

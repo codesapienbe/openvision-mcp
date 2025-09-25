@@ -30,6 +30,17 @@ class AppConfig(_PydanticBaseSettings):
         "image/png",
         "image/webp",
     ]
+    # CORS configuration - tighten by default to common local origins; override via env
+    allowed_origins: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    cors_allow_credentials: bool = False
+    cors_allow_methods: List[str] = ["GET", "POST", "OPTIONS"]
+    cors_allow_headers: List[str] = [
+        "Authorization",
+        "Content-Type",
+        "X-Requested-With",
+        "X-Correlation-ID",
+        "X-Request-ID",
+    ]
     model_path: str = ""
 
     # Memory / model optimization flags

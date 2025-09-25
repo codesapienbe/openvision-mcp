@@ -19,4 +19,23 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         #     "Strict-Transport-Security",
         #     "max-age=63072000; includeSubDomains; preload",
         # )
+
+        # Sanitize potentially sensitive response headers that could leak
+        # credentials or server fingerprinting information.
+        sensitive = {
+            "authorization",
+            "www-authenticate",
+            "proxy-authorization",
+            "x-api-key",
+            "x-auth-token",
+            "server",
+        }
+        # Collect header names to remove in a case-insensitive manner
+        to_remove = [h for h in response.headers.keys() if h.lower() in sensitive]
+        for h in to_remove:
+            try:
+                del response.headers[h]
+            except Exception:
+                # non-fatal if header cannot be removed
+                pass
         return response

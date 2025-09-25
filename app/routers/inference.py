@@ -36,8 +36,40 @@ async def predict(
     start = time.time()
     logger = get_logger("robovision.inference")
     try:
-        content = await file.read()
-        # validate image
+        # enforce allowed content types early to avoid processing invalid uploads
+        allowed_types = getattr(image_service.config, "allowed_image_types", None) or [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+        ]
+        content_type = getattr(file, "content_type", None)
+        if content_type not in allowed_types:
+            stats_service.increment_request(success=False)
+            logger.warning(
+                "unsupported_media_type",
+                extra={"component": "inference", "content_type": content_type},
+            )
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail="Unsupported media type",
+            )
+
+        # read only up to configured max + 1 to detect oversized payloads without
+        # loading arbitrarily large files into memory
+        max_bytes = int(image_service.config.max_image_size_mb) * 1024 * 1024
+        content = await file.read(max_bytes + 1)
+        if len(content) > max_bytes:
+            stats_service.increment_request(success=False)
+            logger.warning(
+                "payload_too_large",
+                extra={"component": "inference", "size": len(content)},
+            )
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail="Image exceeds maximum allowed size",
+            )
+
+        # validate image bytes (will raise ValueError for invalid images)
         await image_service.validate_image_bytes(content)
 
         # compute cache key on original bytes

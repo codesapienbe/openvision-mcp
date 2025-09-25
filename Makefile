@@ -22,6 +22,11 @@ run:
 	@echo "Starting app service via docker-compose (will start dependencies)..."
 	docker-compose up --build app --detach
 
+dev:
+	@echo "Starting app service via python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000"
+	@pip install -r requirements.txt
+	python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
 stop:
 	@echo "Stopping app service via docker-compose..."
 	docker-compose down
@@ -46,7 +51,5 @@ lint:
 
 test:
 	@echo "Running tests..."
-	@python -m pip install --upgrade pip
-	@python -c "import pathlib,sys,subprocess; p=pathlib.Path('requirements-ci.txt');
-	if p.exists(): subprocess.check_call([sys.executable,'-m','pip','install','-r','requirements-ci.txt'])"
+	@pip install -r requirements-ci.txt
 	@python -m pytest -q
