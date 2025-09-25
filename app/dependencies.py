@@ -40,7 +40,7 @@ async def setup_app(app: FastAPI) -> None:
             raise ValueError(
                 f"RATE_LIMIT_PER_MINUTE must be >= 0: {settings.rate_limit_per_minute}"
             )
-    except Exception as exc:
+    except Exception:
         logger.exception("invalid_configuration", extra={"component": "startup"})
         raise
 

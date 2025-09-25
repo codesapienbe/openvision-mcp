@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from fastapi import APIRouter, Depends
 
 from app.dependencies import get_stats_service
@@ -25,6 +23,6 @@ async def statistics(stats_service=Depends(get_stats_service)) -> StatsResponse:
             failed_requests=snapshot.get("failed_requests", 0),
             average_inference_ms=snapshot.get("average_inference_ms", None),
         )
-    except Exception as exc:
+    except Exception:
         logger.exception("failed_to_collect_statistics")
         raise

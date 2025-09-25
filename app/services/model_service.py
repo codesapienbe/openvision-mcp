@@ -186,7 +186,7 @@ class ModelService:
                 "model_loaded",
                 extra={"component": "model_service", "model": self.model_name},
             )
-        except Exception as exc:  # pragma: no cover - environments may not have torch
+        except Exception:  # pragma: no cover - environments may not have torch
             self.logger.exception("failed_to_load_torch_model")
             self._has_torch = False
             self.model = None
@@ -216,7 +216,9 @@ class ModelService:
                 if os.path.isfile(path):
                     try:
                         with open(path, "r", encoding="utf-8") as fh:
-                            lines = [l.strip() for l in fh.readlines() if l.strip()]
+                            lines = [
+                                line.strip() for line in fh.readlines() if line.strip()
+                            ]
                             if lines:
                                 self.class_labels = lines
                                 self.logger.info(
@@ -238,7 +240,7 @@ class ModelService:
                     DEFAULT_IMAGENET_CLASSES_URL, timeout=5
                 ) as resp:
                     data = resp.read().decode("utf-8")
-                    lines = [l.strip() for l in data.splitlines() if l.strip()]
+                    lines = [line.strip() for line in data.splitlines() if line.strip()]
                     if lines:
                         self.class_labels = lines
                         self.logger.info(

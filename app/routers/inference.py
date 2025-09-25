@@ -89,7 +89,7 @@ async def predict(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
         )
 
-    except Exception as exc:  # pragma: no cover - unexpected
+    except Exception:  # pragma: no cover - unexpected
         stats_service.increment_request(success=False)
         logger.exception("inference_failed")
         raise HTTPException(

@@ -24,7 +24,7 @@ class RequestMetricsMiddleware(BaseHTTPMiddleware):
                 except Exception:
                     logger.exception("failed_to_record_metrics")
             return response
-        except Exception as exc:
+        except Exception:
             if stats is not None:
                 try:
                     stats.increment_request(success=False)
