@@ -1,0 +1,103 @@
+{
+  "uid": "robovision-dashboard",
+  "title": "Robovision Inference - Monitoring",
+  "timezone": "browser",
+  "schemaVersion": 30,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "P95 Inference Latency (per model)",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(robovision_inference_seconds_bucket[5m])) by (le, model))",
+          "legendFormat": "{{model}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "alert": {
+        "name": "HighInferenceLatency",
+        "conditions": [
+          {
+            "evaluator": {"type": "gt", "params": [0.5]},
+            "operator": {"type": "and"},
+            "query": {"params": ["A"]},
+            "reducer": {"type": "last"}
+          }
+        ],
+        "for": "2m",
+        "noDataState": "no_data",
+        "executionErrorState": "alerting"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Batch Queue Length (per model)",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "robovision_batch_queue_length", "legendFormat": "{{model}}", "refId": "A"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short"}},
+      "alert": {
+        "name": "HighBatchQueueLength",
+        "conditions": [
+          {
+            "evaluator": {"type": "gt", "params": [10]},
+            "operator": {"type": "and"},
+            "query": {"params": ["A"]},
+            "reducer": {"type": "max"}
+          }
+        ],
+        "for": "1m",
+        "noDataState": "no_data",
+        "executionErrorState": "alerting"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Throughput (requests/sec)",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "sum(rate(http_requests_total[1m]))", "legendFormat": "throughput", "refId": "A"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "req/s"}}
+    },
+    {
+      "id": 4,
+      "title": "HTTP Error Rate",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "(sum(rate(http_requests_total{status!~\\"2..\\"}[5m])) / sum(rate(http_requests_total[5m])))",
+          "legendFormat": "error_rate",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "percent"}},
+      "alert": {
+        "name": "HighHttpErrorRate",
+        "conditions": [
+          {
+            "evaluator": {"type": "gt", "params": [0.05]},
+            "operator": {"type": "and"},
+            "query": {"params": ["A"]},
+            "reducer": {"type": "avg"}
+          }
+        ],
+        "for": "5m",
+        "noDataState": "no_data",
+        "executionErrorState": "alerting"
+      }
+    }
+  ],
+  "templating": {"list": []},
+  "annotations": {"list": []},
+  "time": {"from": "now-15m", "to": "now"}
+} 

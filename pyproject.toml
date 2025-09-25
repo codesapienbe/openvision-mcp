@@ -1,0 +1,10 @@
+[tool.black]
+line-length = 88
+target-version = ['py311']
+
+[project]
+requires-python = ">=3.11,<3.12"
+
+[tool.isort]
+profile = "black"
+line_length = 88 

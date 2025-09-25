@@ -1,0 +1,46 @@
+groups:
+  - name: robovision.rules
+    rules:
+      # High P95 per-model inference latency
+      - alert: HighInferenceLatency
+        expr: |
+          histogram_quantile(0.95, sum(rate(robovision_inference_seconds_bucket[5m])) by (le, model)) > 0.5
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "High P95 inference latency ({{ $labels.model }})"
+          description: "P95 inference latency for model {{ $labels.model }} is above 0.5s for more than 2 minutes. Investigate model performance or resource contention."
+
+      # High batch queue length per-model (indicates backpressure)
+      - alert: HighBatchQueueLength
+        expr: |
+          max_over_time(robovision_batch_queue_length[1m]) > 10
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "High batch queue length ({{ $labels.model }})"
+          description: "Batch queue length for model {{ $labels.model }} has been high (>10) in the last minute. This may indicate incoming traffic spikes or slow inference."
+
+      # No inference metrics observed (possible model not loaded)
+      - alert: NoInferenceMetrics
+        expr: |
+          absent(robovision_inference_seconds_count)
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No inference metrics from Robovision service"
+          description: "No inference metrics (robovision_inference_seconds) have been observed for 5 minutes. The model may not be loaded or the instrumentator is not enabled. Check service logs and model readiness."
+
+      # Optional: high error rate (generic HTTP errors) - user must adapt metric names if needed
+      - alert: HighHttpErrorRate
+        expr: |
+          (sum(rate(http_requests_total{status!~"2.."}[5m])) / sum(rate(http_requests_total[5m]))) > 0.05
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "High HTTP error rate (>5%)"
+          description: "More than 5% of requests returned non-2xx responses in the last 5 minutes. Investigate upstream failures or degrading model service." 
