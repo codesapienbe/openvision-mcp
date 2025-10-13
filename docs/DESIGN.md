@@ -1,6 +1,6 @@
 # System Design Document: FastAPI Computer Vision Inference Server
 
-**Project**: Robovision Backend Take-Home Assignment  
+**Project**: OpenVision Backend Take-Home Assignment  
 **Author**: Mustafa Yılmaz  
 **Date**: September 25, 2025  
 **Version**: 1.0  

@@ -95,16 +95,45 @@ class ModelService:
                     self.logger.exception("failed_to_load_torchscript_model")
                     model = None
 
-            # If no TorchScript file was loaded, load the torchvision model
+            # If no TorchScript file was loaded, either load a persisted trained
+            # model (if configured) or instantiate a torchvision pretrained
+            # backbone based on configuration. This enables serving fine-tuned
+            # models exported by the training script.
             if model is None:
-                model = models.efficientnet_b0(pretrained=True)
-                model.eval()
-                self.model = model
-                self.model_name = "efficientnet_b0"
-                self.logger.info(
-                    "model_loaded",
-                    extra={"component": "model_service", "model": self.model_name},
-                )
+                # prefer a persisted trained model path if provided
+                trained_path = getattr(self.config, "trained_model_path", "")
+                if trained_path and os.path.isfile(trained_path):
+                    try:
+                        model = torch.jit.load(trained_path, map_location=self.device)
+                        model.eval()
+                        self.model = model
+                        self.model_name = os.path.basename(trained_path)
+                        self.logger.info(
+                            "loaded_trained_torchscript_model",
+                            extra={"component": "model_service", "source": trained_path},
+                        )
+                    except Exception:
+                        self.logger.exception("failed_to_load_trained_torchscript_model")
+                        model = None
+
+                if model is None:
+                    # instantiate based on configured model_name
+                    mn = getattr(self.config, "model_name", "efficientnet_b0")
+                    if mn == "resnet50":
+                        model = models.resnet50(pretrained=True)
+                        self.model_name = "resnet50"
+                    elif mn == "efficientnet_b4":
+                        model = models.efficientnet_b4(pretrained=True)
+                        self.model_name = "efficientnet_b4"
+                    else:
+                        model = models.efficientnet_b0(pretrained=True)
+                        self.model_name = "efficientnet_b0"
+                    model.eval()
+                    self.model = model
+                    self.logger.info(
+                        "model_loaded",
+                        extra={"component": "model_service", "model": self.model_name},
+                    )
 
                 # Apply dynamic quantization if requested (safe, targets Linear)
                 if getattr(self.config, "use_dynamic_quantization", False):
@@ -172,11 +201,14 @@ class ModelService:
                     except Exception:
                         self.logger.exception("failed_to_convert_model_to_torchscript")
 
-            # Build standard preprocessing pipeline for ImageNet models
+            # Build preprocessing pipeline using configured input size
+            input_size = getattr(self.config, "model_input_size", 224)
+            # Resize to slightly larger than crop for better results
+            resize_px = int(input_size * 1.14)
             self.transforms = transforms.Compose(
                 [
-                    transforms.Resize(256),
-                    transforms.CenterCrop(224),
+                    transforms.Resize(resize_px),
+                    transforms.CenterCrop(input_size),
                     transforms.ToTensor(),
                     transforms.Normalize(
                         mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]

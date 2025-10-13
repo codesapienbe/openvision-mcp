@@ -1,6 +1,6 @@
 {
-  "uid": "robovision-dashboard",
-  "title": "Robovision Inference - Monitoring",
+  "uid": "openvision-dashboard",
+  "title": "OpenVision Inference - Monitoring",
   "timezone": "browser",
   "schemaVersion": 30,
   "version": 1,
@@ -13,7 +13,7 @@
       "datasource": "Prometheus",
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum(rate(robovision_inference_seconds_bucket[5m])) by (le, model))",
+          "expr": "histogram_quantile(0.95, sum(rate(openvision_inference_seconds_bucket[5m])) by (le, model))",
           "legendFormat": "{{model}}",
           "refId": "A"
         }
@@ -40,7 +40,7 @@
       "type": "timeseries",
       "datasource": "Prometheus",
       "targets": [
-        {"expr": "robovision_batch_queue_length", "legendFormat": "{{model}}", "refId": "A"}
+        {"expr": "openvision_batch_queue_length", "legendFormat": "{{model}}", "refId": "A"}
       ],
       "fieldConfig": {"defaults": {"unit": "short"}},
       "alert": {

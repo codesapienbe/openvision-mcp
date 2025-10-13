@@ -16,7 +16,7 @@ from app.routers.inference import router as inference_router
 from app.routers.statistics import router as statistics_router
 from app.utils.logging import get_logger
 
-app = FastAPI(title="Robovision Inference Server", version="0.1.0")
+app = FastAPI(title="OpenVision Inference Server", version="0.1.0")
 
 # Load settings early to configure CORS and other behavior
 settings = get_settings()
@@ -63,13 +63,13 @@ try:
     app.state.instrumentator = instrumentator
     # create custom metrics: inference histogram and batch queue gauge
     try:
-        inference_hist = Histogram(
-            "robovision_inference_seconds",
+            inference_hist = Histogram(
+            "openvision_inference_seconds",
             "Per-sample inference time seconds",
             ["model"],
         )
         batch_queue_gauge = Gauge(
-            "robovision_batch_queue_length", "Batch queue length", ["model"]
+            "openvision_batch_queue_length", "Batch queue length", ["model"]
         )
         app.state.instrumentator_metrics = {
             "inference_histogram": inference_hist,
@@ -85,7 +85,7 @@ except Exception:
 @app.on_event("startup")
 async def on_startup() -> None:
     app.state.start_time = time.time()
-    app.state.logger = get_logger("robovision.app")
+    app.state.logger = get_logger("openvision.app")
     app.state.logger.info("application_start", extra={"component": "startup"})
 
     # Log prometheus setup result
@@ -117,7 +117,7 @@ app.include_router(health_router)
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    logger = getattr(request.app.state, "logger", get_logger("robovision.app"))
+    logger = getattr(request.app.state, "logger", get_logger("openvision.app"))
     corr_id = getattr(request.state, "correlation_id", None)
     logger.exception(
         "unhandled_exception",
@@ -143,7 +143,7 @@ async def health() -> dict:
 
 @app.on_event("shutdown")
 async def on_shutdown() -> None:
-    logger = getattr(app.state, "logger", get_logger("robovision.app"))
+    logger = getattr(app.state, "logger", get_logger("openvision.app"))
     logger.info("application_shutting_down", extra={"component": "shutdown"})
     # stop batch service if present
     batch = getattr(app.state, "batch_service", None)

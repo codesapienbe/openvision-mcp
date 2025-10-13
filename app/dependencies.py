@@ -24,7 +24,7 @@ async def setup_app(app: FastAPI) -> None:
     This is intended to be called from the application's startup event.
     """
     settings = get_settings()
-    logger = getattr(app.state, "logger", get_logger("robovision.app"))
+    logger = getattr(app.state, "logger", get_logger("openvision.app"))
 
     # validate critical configuration values
     try:

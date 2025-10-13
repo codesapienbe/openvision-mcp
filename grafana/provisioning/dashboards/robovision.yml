@@ -1,6 +1,6 @@
 apiVersion: 1
 providers:
-  - name: "Robovision Dashboards"
+  - name: "OpenVision Dashboards"
     orgId: 1
     folder: ""
     type: file

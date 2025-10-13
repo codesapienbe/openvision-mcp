@@ -34,7 +34,7 @@ async def predict(
     using batching.
     """
     start = time.time()
-    logger = get_logger("robovision.inference")
+    logger = get_logger("openvision.inference")
     try:
         # enforce allowed content types early to avoid processing invalid uploads
         allowed_types = getattr(image_service.config, "allowed_image_types", None) or [

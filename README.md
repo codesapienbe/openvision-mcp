@@ -1,4 +1,4 @@
-# �� Robovision FastAPI Inference Server
+# OpenVision FastAPI Inference Server
 
 Welcome to the tiny, Docker-first FastAPI inference server — now with extra ✨fun✨ and clarity. This README focuses on the `Makefile` helpers so you can build, run, test, lint and clean the project using simple `make` commands.
 
@@ -96,6 +96,17 @@ flowchart LR
   make test
   ```
 
+ - Fine-tune a model (example):
+
+ ```bash
+ # prepare data in ImageFolder layout: data/train/<class>/* and data/val/<class>/*
+ make train
+ # or run directly:
+ python scripts/train_finetune.py --data-dir ./data --model efficientnet_b4 --epochs 10 --batch-size 32 --output ./checkpoints --export-torchscript
+ ```
+
+ After training, point the `AppConfig.trained_model_path` (or `APP_TORCHSCRIPT_MODEL_PATH` env) to the exported TorchScript `.pt` file and restart the server to serve the fine-tuned model.
+
 ## ⚙️ Environment & config
 
 Copy the example env file before running (optional):
@@ -126,8 +137,8 @@ curl -X POST "http://localhost:8000/v1/predict" -F "file=@myphoto.jpg"
 The project is Docker-first; `make build` / `make run` are thin helpers. If you prefer raw Docker:
 
 ```bash
-docker build -t robovision-inference .
-docker run -p 8000:8000 robovision-inference
+docker build -t openvision-inference .
+docker run -p 8000:8000 openvision-inference
 ```
 
 ## 🔎 Observability & logs

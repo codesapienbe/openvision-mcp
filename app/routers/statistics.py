@@ -10,7 +10,7 @@ router = APIRouter(prefix="/v1")
 @router.get("/statistics", response_model=StatsResponse)
 async def statistics(stats_service=Depends(get_stats_service)) -> StatsResponse:
     """Return collected statistics and uptime."""
-    logger = get_logger("robovision.stats")
+    logger = get_logger("openvision.stats")
     try:
         snapshot = stats_service.snapshot()
         uptime_seconds = int(getattr(stats_service, "_uptime_seconds", 0))

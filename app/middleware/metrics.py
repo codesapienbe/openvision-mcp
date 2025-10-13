@@ -9,7 +9,7 @@ from app.utils.logging import get_logger
 
 class RequestMetricsMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> Response:
-        logger = get_logger("robovision.metrics")
+        logger = get_logger("openvision.metrics")
         stats = getattr(request.app.state, "stats_service", None)
         start = time.time()
         try:

@@ -52,15 +52,25 @@ class AppConfig(_PydanticBaseSettings):
     # service may attempt to script/trace the in-memory model when
     # `use_torchscript` is enabled.
     torchscript_model_path: str = ""
+    # Optional path to a trained/exported model (TorchScript/pt) to load at
+    # startup. Point this to the output of the fine-tuning script when ready.
+    trained_model_path: str = ""
 
-    # Try to apply dynamic quantization to reduce memory usage on CPU. This
-    # will only target safe layer types (e.g. Linear) and will fall back on
-    # failure.
-    use_dynamic_quantization: bool = False
+    # Named model selection (used when not loading a persisted model)
+    model_name: str = "efficientnet_b0"
+    # Input size used for transforms; some backbones expect larger inputs
+    model_input_size: int = 224
+    # Desired device for inference: "cpu" or "cuda" (if available)
+    device: str = "cpu"
 
-    # Batching configuration
-    batch_size: int = 8
-    batch_timeout: float = 0.05
+    # Try to apply dynamic quantization to reduce latency and memory usage on
+    # CPU. This will target safe layer types (e.g. Linear) and will fall
+    # back on failure.
+    use_dynamic_quantization: bool = True
+
+    # Batching configuration (tuned for low-latency by default)
+    batch_size: int = 1
+    batch_timeout: float = 0.005
     default_topk: int = 5
 
     # rate limiting (requests per minute) - set to 0 to disable

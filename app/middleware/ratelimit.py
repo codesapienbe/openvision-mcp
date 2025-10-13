@@ -45,7 +45,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             return False
 
     async def dispatch(self, request: Request, call_next) -> Response:
-        logger = get_logger("robovision.ratelimit")
+        logger = get_logger("openvision.ratelimit")
         client_host = request.client.host if request.client else "unknown"
         allowed = self._allow_request(client_host)
         if not allowed:

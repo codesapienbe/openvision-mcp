@@ -2,9 +2,9 @@
 
 ## The backend 'take home' assignment
 
-As an employee working for Robovision, you will be working on the forefront of the AI revolution. Our highly collaborative platform allows our customers to accelerate their AI innovations. Making computer vision more accessible so everyone can see a smarter world.
+As an employee working for OpenVision, you will be working on the forefront of the AI revolution. Our highly collaborative platform allows our customers to accelerate their AI innovations. Making computer vision more accessible so everyone can see a smarter world.
 
-This assignment was designed to test if you have the technical skills to become a Robovioneer. Will you pick up the gauntlet and show that you are up for the challenge?
+This assignment was designed to test if you have the technical skills to become an OpenVision engineer. Will you pick up the gauntlet and show that you are up for the challenge?
 
 The goal of the assignment is threefold:
 
@@ -12,7 +12,7 @@ The goal of the assignment is threefold:
 * Gauge how fast you can adapt to new technologies (if not present on your CV)
 * In case some parts of the assignment are missing in your solution, we know on which points we can train you in case you are hired
 
-If you have any questions, please contact Wouter Vermeiren (<wouter.vermeiren@robovision.ai>)
+If you have any questions, please contact Wouter Vermeiren (<wouter.vermeiren@openvision.ai>)
 
 ## Introduction
 
