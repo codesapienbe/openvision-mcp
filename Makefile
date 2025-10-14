@@ -57,8 +57,19 @@ test:
 	@python -m pytest -q
 
 train:
-	@echo "Run fine-tuning script (example):"
-	@echo "  python scripts/train_finetune.py --data-dir ./data --model efficientnet_b4 --epochs 10 --batch-size 32 --output ./checkpoints --export-torchscript"
+	@echo "Run fine-tuning script (CPU-friendly, <=4GB RAM recommended):"
+	@echo "  This target uses a small model, low batch size and minimal workers to fit low-memory machines"
+	@echo "Starting training (cpu, batch_size=4, workers=0)..."
+	@export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1; \
+	python3 scripts/train_finetune.py \
+	  --data-dir ./data \
+	  --model efficientnet_b0 \
+	  --epochs 5 \
+	  --batch-size 4 \
+	  --workers 0 \
+	  --device cpu \
+	  --output ./checkpoints \
+	  --export-torchscript
 
 download:
 	@echo "Downloading and preparing Oxford-IIIT Pet dataset into ./data"
