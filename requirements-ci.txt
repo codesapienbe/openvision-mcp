@@ -8,6 +8,6 @@ torch>=2.2.0
 torchvision>=0.17.0
 prometheus-client==0.16.0
 prometheus-fastapi-instrumentator>=6.1.0,<8.0.0
-pytest==8.2.2
+pytest==9.0.3
 pytest-asyncio==0.25.3
 httpx==0.24.1 
